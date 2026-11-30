@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#0e2a2f">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>New Comland Phone</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +41,64 @@ button.bad{background:var(--bad);border-color:var(--bad)}
 button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 #call{position:fixed;left:12px;right:12px;top:12px;max-width:536px;margin:0 auto;z-index:10;border-color:var(--gold);background:#0b2024}
 #err{color:var(--bad);min-height:1.4em;margin-top:12px}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:0 auto;z-index:11;background:#0b2024;color:var(--text);border-color:var(--gold);text-align:left;overflow-wrap:anywhere}
+#notifon{margin-bottom:12px}
+
+.wrap{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 0}
+@media(min-width:600px){.wrap{height:min(860px,94dvh);margin-top:3dvh;border:8px solid #050f11;border-radius:44px;transform:translateZ(0)}}
+.wrap>h1{font-size:1.5rem;padding:18px 20px 6px}
+.wrap>p.muted{padding:0 20px;margin:0}
+.wrap:has(#main:not([hidden]))>p.muted,.wrap:has(#main:not([hidden]))>h1{display:none}
+#login{margin:auto 20px}
+#login>button{width:100%}
+#login .row button{flex:1}
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+[id^="v-"]{flex:1;min-height:0;overflow-y:auto;padding:8px 16px 16px}
+[id^="v-"] .panel{border:0;border-radius:20px;margin-top:12px}
+#v-contacts{display:flex;flex-direction:column}
+#v-contacts>.panel{flex-shrink:0;background:none;padding:0}
+#v-contacts>.panel:first-child{order:2;background:var(--panel);padding:16px}
+#v-contacts h2{font-size:1.7rem}
+#v-contacts>.panel:first-child h2{font-size:1rem}
+.contact{align-items:center;border-bottom:1px solid var(--line);padding:6px 0;margin:0}
+.contact .main{border:0;display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:12px;padding:6px 0}
+.contact .main::before{content:attr(data-i);grid-row:span 2;width:46px;height:46px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:1.2rem}
+.contact>button:last-child{border-radius:999px;padding:8px 16px}
+#v-chat{display:flex;flex-direction:column;padding:0}
+#v-chat>.panel{flex:1;min-height:0;display:flex;flex-direction:column;margin:0;border-radius:0;background:none;padding:10px 12px}
+#thread{flex:1;max-height:none;display:flex;flex-direction:column}
+.msg{max-width:80%;width:fit-content;flex-shrink:0;border-radius:20px;white-space:pre-wrap}
+.msg:first-child{margin-top:auto}
+.msg.in{align-self:flex-start;background:var(--panel);border:0;border-bottom-left-radius:5px}
+.msg.out{align-self:flex-end;border-bottom-right-radius:5px}
+#text{border-radius:999px;min-width:0}
+#send,#chatcall,#back{border-radius:999px}
+#v-keypad{text-align:center}
+#v-keypad .panel{background:none}
+#kp{border:0;background:none;text-align:center;font-size:2.2rem}
+#pad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px;margin:14px 0}
+#pad button{height:72px;border-radius:50%;background:var(--panel);border:0;color:var(--text);font-size:1.7rem;padding:0;touch-action:manipulation}
+#v-keypad .row{justify-content:center}
+#v-keypad .row button{border-radius:999px;min-width:110px}
+#custom{min-width:0}
+.tabs{position:static;flex-shrink:0}
+.tab{padding:8px;font-size:.8rem}
+.tab::before{display:block;font-size:1.4rem}
+.tab[data-v="contacts"]::before{content:"👥"}
+.tab[data-v="keypad"]::before{content:"🔢"}
+.tab[data-v="me"]::before{content:"👤"}
+#call{inset:0;max-width:none;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
+#call .row{margin-top:80px;gap:40px}
+#call .row button{width:90px;height:90px;border-radius:50%;padding:4px;white-space:normal}
+#accept{background:#5fd38a;border-color:#5fd38a}
+#toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+#notifon{margin:8px 16px}
+#err{margin:0;padding:0 16px;text-align:center;flex-shrink:0}
+#err:empty{display:none}
 [hidden]{display:none!important}
+#nkb{flex-shrink:0;background:#9aa6ac;padding:8px 4px;border-radius:18px 18px 0 0}
+#nkb div{display:flex;justify-content:center;gap:4px;margin-top:5px}
+#nkb button{flex:1;min-width:0;max-width:110px;padding:9px 0;background:linear-gradient(#fff,#cfd6da);color:#111;border:1px solid #5d686e;border-radius:8px 8px 14px 14px}
 </style>
 </head>
 <body>
@@ -56,6 +115,8 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
   </section>
 
   <section id="main" hidden>
+    <button class="ghost" id="notifon" data-t="notifon" hidden></button>
+    <button id="toast" aria-live="polite" hidden></button>
     <div class="panel" id="call" hidden>
       <p class="muted" style="margin:0" data-t="phonecall"></p>
       <p class="number" style="font-size:1.5rem" id="callstatus"></p>
@@ -70,9 +131,9 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
     <div id="v-contacts">
       <div class="panel">
         <h2 data-t="addc"></h2>
-        <input id="cname" maxlength="30" data-p="name" autocomplete="off">
+        <input id="cname" maxlength="30" data-p="name" autocomplete="off" readonly inputmode="none">
         <div class="row">
-          <input id="cnum" inputmode="numeric" maxlength="9" data-p="number" autocomplete="off">
+          <input id="cnum" inputmode="numeric" maxlength="9" data-p="number" autocomplete="off" readonly inputmode="none">
           <button id="csave" data-t="save"></button>
         </div>
       </div>
@@ -101,6 +162,7 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
       <div class="panel">
         <h2 data-t="keypad"></h2>
         <input id="kp" inputmode="numeric" maxlength="9" data-p="number" autocomplete="off">
+        <div id="pad"></div>
         <div class="row">
           <button id="kcall" data-t="call"></button>
           <button class="ghost" id="kmsg" data-t="msg"></button>
@@ -134,6 +196,8 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
       </div>
     </div>
 
+    <div id="nkb" hidden></div>
+
     <nav class="tabs">
       <button class="tab" data-v="contacts" data-t="contacts"></button>
       <button class="tab" data-v="keypad" data-t="keypad"></button>
@@ -147,7 +211,7 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, runTransaction, serverTimestamp, collection, addDoc, setDoc, updateDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, runTransaction, serverTimestamp, collection, addDoc, setDoc, updateDoc, query, where, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyDTFHD3M0K3bEwlGGPCMQtLVz3Hh-zobL8",
@@ -158,6 +222,18 @@ const app = initializeApp({
   appId: "1:106971474566:web:d5b5e2fa2b10930bf23f07",
   measurementId: "G-4QS2Q105P1"
 });
+import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+const VAPID_KEY = "PASTE_YOUR_PUBLIC_VAPID_KEY";
+let pushToken = null;
+async function enablePush() {
+  if (!me || !("serviceWorker" in navigator) || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    await navigator.serviceWorker.register("firebase-messaging-sw.js");
+    const reg = await navigator.serviceWorker.ready;
+    pushToken = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    await setDoc(doc(db, "pushTokens", pushToken), { uid: me.uid });
+  } catch (e) { console.warn("Push setup failed", e); }
+}
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
@@ -172,7 +248,7 @@ const T = {
     save:"Save", call:"Call", msg:"Message", send:"Send", write:"Write a message", back:"Back",
     nomsg:"No messages yet. Send the first one.", nocontacts:"No contacts yet. Add one above.",
     custom:"Choose a custom number", customhint:"3 to 9 digits. Taking a new number frees your old one.",
-    claim:"Claim number", lang:"Language", phonecall:"Phone call", answer:"Answer", decline:"Decline", hangup:"Hang up",
+    claim:"Claim number", lang:"Language", phonecall:"Phone call", notifon:"Turn on notifications", newmsg:"New message from {n}", answer:"Answer", decline:"Decline", hangup:"Hang up",
     incoming:"Incoming call from {n}", calling:"Calling {n}...", connected:"Connected", connecting:"Connecting...",
     e_signin:"Sign-in failed.", e_digits:"Use 3 to 9 digits, numbers only.", e_reserved:"That number is reserved.",
     e_same:"That is already your number.", e_taken:"That number is taken. Try another.", e_nonum:"No one has the number {n}.",
@@ -187,7 +263,7 @@ const T = {
     save:"Save", call:"Yama", msg:"Message", send:"Send", write:"Skri a message", back:"Back",
     nomsg:"Ne messages yet. Send da prima one.", nocontacts:"Ne contacts yet. Add one above.",
     custom:"Choose a custom number", customhint:"3 to 9 digits. Taking a nova number frees tua vjeja one.",
-    claim:"Claim number", lang:"Lingva", phonecall:"Fono yama", answer:"Answer", decline:"Decline", hangup:"Hang up",
+    claim:"Claim number", lang:"Lingva", phonecall:"Fono yama", notifon:"Turn on notifications", newmsg:"Nova message de {n}", answer:"Answer", decline:"Decline", hangup:"Hang up",
     incoming:"Incoming yama de {n}", calling:"Calling {n}...", connected:"Connected", connecting:"Connecting...",
     e_signin:"Sign-in failed.", e_digits:"Usa 3 to 9 digits, numbers only.", e_reserved:"Ta number isi reserved.",
     e_same:"Ta isi already tua number.", e_taken:"Ta number isi taken. Tra another.", e_nonum:"Ne one has da number {n}.",
@@ -262,12 +338,17 @@ $("signin").onclick = async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
   catch (e) { errRaw(t("e_signin") + " " + e.code); }
 };
-$("signout").onclick = () => signOut(auth);
+$("signout").onclick = async () => {
+  if (pushToken) await deleteDoc(doc(db, "pushTokens", pushToken)).catch(() => {});
+  pushToken = null;
+  await signOut(auth);
+};
 
 onAuthStateChanged(auth, async user => {
   [unsubM, unsubC, unsubCalls].forEach(u => u && u());
   unsubM = unsubC = unsubCalls = null;
   incoming = null; cleanup();
+  clearTimeout(toastTimer); $("toast").hidden = true;
   me = user; myNumber = null; msgs = []; contactsMap = {}; chatWith = null;
   $("login").hidden = !!user;
   $("main").hidden = !user;
@@ -277,7 +358,7 @@ onAuthStateChanged(auth, async user => {
   try {
     myNumber = await ensureNumber(user);
     $("mynum").textContent = fmt(myNumber);
-    listen(); listenCalls();
+    listen(); listenCalls(); enablePush();
   } catch (e) { errRaw(t("e_fail") + " " + e.message); }
 });
 
@@ -295,6 +376,66 @@ $("claim").onclick = async () => {
   } catch (e) { e.message === "taken" ? err("e_taken") : errRaw(t("e_fail") + " " + e.message); }
 };
 
+// ---------- Notifications & chimes ----------
+let audio = null, ringTimer = null, sysCall = null, toastTimer = null, toastFrom = null;
+function unlockAudio() {
+  try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+}
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio));
+function tones(notes) {
+  if (!audio) return;
+  notes.forEach(([freq, at, len]) => {
+    const o = audio.createOscillator(), g = audio.createGain(), s = audio.currentTime + at;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(0.25, s + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + len);
+    o.connect(g).connect(audio.destination);
+    o.start(s); o.stop(s + len);
+  });
+}
+// Text: two quick high notes. Call: a rising phrase, played twice, repeating.
+const textChime = () => tones([[880, 0, .18], [1319, .12, .35]]);
+const ringChime = () => tones([0, .8].flatMap(d => [[523, d, .25], [659, d + .15, .25], [784, d + .3, .4]]));
+
+function notify(title, body, tag) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return null;
+  if (pushToken) return null; // push shows it, so avoid doubles
+  if (!document.hidden && document.hasFocus()) return null;
+  try {
+    const n = new Notification(title, { body, tag, renotify: true });
+    n.onclick = () => { window.focus(); n.close(); };
+    return n;
+  } catch { return null; } // some mobile browsers don't allow this
+}
+function startRing(from) {
+  if (ringTimer) return;
+  ringChime();
+  ringTimer = setInterval(ringChime, 2500);
+  sysCall = notify(t("phonecall"), t("incoming", nameOf(from)), "call");
+}
+function stopRing() {
+  clearInterval(ringTimer); ringTimer = null;
+  sysCall?.close(); sysCall = null;
+}
+function notifyText(m) {
+  const title = t("newmsg", nameOf(m.from));
+  textChime();
+  notify(title, m.text, "msg-" + m.from);
+  toastFrom = m.from;
+  $("toast").textContent = title + ": " + m.text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
+}
+$("toast").onclick = () => { $("toast").hidden = true; openChat(toastFrom); };
+$("notifon").hidden = !("Notification" in window) || Notification.permission !== "default";
+$("notifon").onclick = async () => {
+  await Notification.requestPermission();
+  await enablePush();
+  $("notifon").hidden = Notification.permission !== "default";
+};
+
 // ---------- Contacts & messages ----------
 const nameOf = n => contactsMap[n] || fmt(n);
 
@@ -310,10 +451,16 @@ $("csave").onclick = async () => {
 };
 
 function listen() {
+  let first = true; // don't chime for old messages on sign-in
   unsubM = onSnapshot(query(collection(db, "messages"), where("uids", "array-contains", me.uid)), snap => {
     msgs = snap.docs.map(d => d.data())
       .sort((a, b) => (a.createdAt?.seconds ?? 9e12) - (b.createdAt?.seconds ?? 9e12));
     renderContacts(); renderChat();
+    if (!first) snap.docChanges().forEach(ch => {
+      const m = ch.doc.data();
+      if (ch.type === "added" && m.uids[0] !== me.uid) notifyText(m);
+    });
+    first = false;
   }, e => errRaw(t("e_fail") + " " + e.code));
   unsubC = onSnapshot(collection(db, "users", me.uid, "contacts"), snap => {
     contactsMap = {};
@@ -345,6 +492,7 @@ function renderContacts() {
     const sub = document.createElement("span"); sub.className = "muted";
     sub.textContent = last[n] ? last[n].text : fmt(n);
     main.append(nm, sub);
+    main.dataset.i = [...nameOf(n)][0].toUpperCase();
     main.onclick = () => openChat(n);
     const c = document.createElement("button");
     c.textContent = t("call");
@@ -389,6 +537,14 @@ async function sendMsg(to, text) {
 $("send").onclick = () => { err(); sendMsg(chatWith, $("text").value.trim()); };
 $("text").onkeydown = e => { if (e.key === "Enter") $("send").click(); };
 $("chatcall").onclick = () => dial(chatWith);
+for (const d of ["1","2","3","4","5","6","7","8","9","","0","⌫"]) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = d;
+  if (!d) b.style.visibility = "hidden";
+  if (d === "⌫") b.setAttribute("aria-label", "Delete");
+  b.onclick = () => { const k = $("kp"); k.value = d === "⌫" ? k.value.slice(0, -1) : (k.value + d).slice(0, 9); };
+  $("pad").append(b);
+}
 $("kcall").onclick = () => { err(); dial($("kp").value.trim()); };
 $("kmsg").onclick = () => {
   err();
@@ -412,6 +568,7 @@ function refreshCall() {
   $("accept").hidden = !c || c.mode !== "incoming";
   $("decline").hidden = !c || c.mode !== "incoming";
   $("hangup").hidden = !c || c.mode === "incoming";
+  if (c?.mode === "incoming") startRing(c.n); else stopRing();
 }
 
 async function setupPeer() {
@@ -533,6 +690,43 @@ $("decline").onclick = async () => {
   await updateDoc(r, { status: "declined" }).catch(() => {});
 };
 $("hangup").onclick = hangup;
+
+// ---------- On-screen keypad for contacts ----------
+let field = null;
+function drawKeys() {
+  const num = field.id === "cnum";
+  const rows = num ? ["123", "456", "789", "0"] : ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM-'"];
+  const keys = rows.map(r => [...r]);
+  keys.push(num ? ["⌫", "OK"] : ["Space", "⌫", "OK"]);
+  $("nkb").textContent = "";
+  for (const r of keys) {
+    const row = document.createElement("div");
+    for (const k of r) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = k;
+      b.onclick = () => press(k);
+      row.append(b);
+    }
+    $("nkb").append(row);
+  }
+}
+function press(k) {
+  if (k === "OK") { $("nkb").hidden = true; return; }
+  let v = field.value;
+  if (k === "⌫") v = v.slice(0, -1);
+  else if (v.length < field.maxLength) {
+    if (k === "Space") v += " ";
+    else v += !v || v.endsWith(" ") ? k : k.toLowerCase(); // capitalise each word
+  }
+  field.value = v;
+}
+for (const id of ["cname", "cnum"]) $(id).onclick = $(id).onfocus = () => {
+  field = $(id); drawKeys(); $("nkb").hidden = false;
+  field.scrollIntoView({ block: "nearest" });
+};
+$("csave").addEventListener("click", () => { $("nkb").hidden = true; });
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { $("nkb").hidden = true; }));
+$("clist").addEventListener("click", () => { $("nkb").hidden = true; });
 
 applyLang();
 </script>
