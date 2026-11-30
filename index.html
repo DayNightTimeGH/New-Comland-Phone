@@ -99,15 +99,52 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 #nkb{flex-shrink:0;background:#9aa6ac;padding:8px 4px;border-radius:18px 18px 0 0}
 #nkb div{display:flex;justify-content:center;gap:4px;margin-top:5px}
 #nkb button{flex:1;min-width:0;max-width:110px;padding:9px 0;background:linear-gradient(#fff,#cfd6da);color:#111;border:1px solid #5d686e;border-radius:8px 8px 14px 14px}
+/* overlay keypad covers the tabs */
+#nkb{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:414px;margin:0 auto;padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#nkb div{margin-top:4px}
+#nkb button{padding:6px 0}
+#main:has(#nkb:not([hidden])) #v-contacts{padding-bottom:230px}
+/* handset look */
+:root{--bg:#10161a;--panel:#202a30;--line:#3a474e}
+.wrap{transform:translateZ(0);height:100dvh;margin:0 auto;border:0;border-radius:0;background:var(--bg)}
+#clock{display:flex;justify-content:space-between;align-items:center;padding:6px 22px;font-size:.8rem;flex-shrink:0}
+#clock::before{content:"NC";order:2;font-weight:800}
+#pad button,#nkb button{background:linear-gradient(#fdfdfd,#bcc4c9)!important;color:#111!important;border:0;box-shadow:0 4px 0 #59646b}
+#pad button:active,#nkb button:active{transform:translateY(3px);box-shadow:0 1px 0 #59646b}
+@media (min-width:800px) and (pointer:fine){
+:root{--bg:#313338;--panel:#2b2d31;--line:#41434a;--text:#f2f3f5;--muted:#b5bac1;--gold:#5865f2;--bad:#f23f43}
+body{font-family:"gg sans","Noto Sans",system-ui,sans-serif}
+.wrap{max-width:none;height:100dvh;margin:0;border:0;border-radius:0;padding:0}
+.wrap>h1,.wrap:has(#main:not([hidden]))>h1{display:block;font-size:1rem;padding:12px 16px;background:#1e1f22}
+#main{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.tabs{grid-column:1;grid-row:1/5;flex-direction:column;justify-content:flex-start;gap:2px;padding:8px;border:0;background:var(--panel)}
+.tab{flex:none;text-align:left;border-radius:4px;padding:10px 12px;font-size:1rem}
+.tab::before{display:inline;font-size:1rem;margin-right:10px}
+.tab.on,.tab:hover{background:#404249;color:#fff}
+#notifon{grid-column:2;grid-row:1}
+[id^="v-"]{grid-column:2;grid-row:2}
+#err{grid-column:2;grid-row:3}
+button{color:#fff;border-radius:4px}
+button.ghost{color:var(--text)}
+input{background:#383a40;border-color:transparent;border-radius:8px}
+.msg,.msg.in,.msg.out{align-self:flex-start;max-width:100%;background:none;border-radius:4px;padding:4px 8px}
+.msg::before{display:block;font-weight:700;content:"Them";color:#949cf7}
+.msg.out::before{content:"You";color:#3ba55d}
+#call{background:#1e1f22}
+#accept{background:#23a55a;border-color:#23a55a}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div id="clock" aria-hidden="true"></div>
   <h1 data-t="title">New Comland Phone</h1>
   <p class="muted" data-t="sub"></p>
 
   <section id="login" class="panel">
-    <button id="signin" data-t="signin"></button>
+    <input id="uname" data-p="uname" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <div class="row"><input id="pass" type="password" data-p="pass" autocomplete="current-password"></div>
+    <div class="row"><button id="signin" data-t="signin"></button><button class="ghost" id="signup" data-t="signup"></button></div>
     <div class="row">
       <button class="ghost lang" data-l="en">English</button>
       <button class="ghost lang" data-l="co">Colandian</button>
@@ -159,6 +196,9 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
     </div>
 
     <div id="v-keypad" hidden>
+<div class="panel"><h2>Quick numbers</h2>
+<div class="row" style="flex-wrap:wrap"><button class="ghost" data-q="901">901 Police</button><button class="ghost" data-q="902">902 Firefighters</button><button class="ghost" data-q="903">903 Hospital</button></div>
+<p class="muted">Reaches New Comland’s online teams. For physical danger, call 911.</p></div>
       <div class="panel">
         <h2 data-t="keypad"></h2>
         <input id="kp" inputmode="numeric" maxlength="9" data-p="number" autocomplete="off">
@@ -174,6 +214,7 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
       <div class="panel">
         <div class="top">
           <span class="muted" id="who"></span>
+          <small class="muted" id="myuid" style="user-select:all;overflow-wrap:anywhere"></small>
           <button class="ghost" id="signout" data-t="signout"></button>
         </div>
         <p class="muted" style="margin:14px 0 0" data-t="yournum"></p>
@@ -210,7 +251,7 @@ button.lang.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, runTransaction, serverTimestamp, collection, addDoc, setDoc, updateDoc, query, where, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -237,13 +278,13 @@ async function enablePush() {
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-const RESERVED = ["911","112","999","000"];
+const RESERVED = ["901","902","903","911","112","999","000"];
 
 // ---------- Languages ----------
 const T = {
   en: {
     title:"New Comland Phone", sub:"The phone network for New Comland. Sign in to get your number.",
-    signin:"Sign in with Google", signout:"Sign out", yournum:"Your number",
+    signin:"Sign in", signup:"Create account", uname:"Username", pass:"Password", e_uname:"Username: 3 to 20 letters, numbers or _.", e_pass:"Password needs at least 6 characters.", e_used:"That username is taken.", signout:"Sign out", yournum:"Your number",
     contacts:"Contacts", keypad:"Keypad", me:"Me", addc:"Add a contact", name:"Name", number:"Number",
     save:"Save", call:"Call", msg:"Message", send:"Send", write:"Write a message", back:"Back",
     nomsg:"No messages yet. Send the first one.", nocontacts:"No contacts yet. Add one above.",
@@ -258,7 +299,7 @@ const T = {
   },
   co: {
     title:"New Comland Fono", sub:"Da fono network to New Comland. Sign in to tek tua number.",
-    signin:"Sign in kon Google", signout:"Sign out", yournum:"Tua number",
+    signin:"Sign in", signup:"Create account", uname:"Username", pass:"Password", e_uname:"Username: 3 to 20 letters, numbers or _.", e_pass:"Password needs at least 6 characters.", e_used:"That username is taken.", signout:"Sign out", yournum:"Tua number",
     contacts:"Contacts", keypad:"Keypad", me:"Me", addc:"Add a contact", name:"Name", number:"Number",
     save:"Save", call:"Yama", msg:"Message", send:"Send", write:"Skri a message", back:"Back",
     nomsg:"Ne messages yet. Send da prima one.", nocontacts:"Ne contacts yet. Add one above.",
@@ -327,17 +368,28 @@ async function ensureNumber(user) {
   const snap = await getDoc(doc(db, "users", user.uid));
   if (snap.exists() && snap.data().phoneNumber) return snap.data().phoneNumber;
   for (let i = 0; i < 10; i++) {
-    try { return await claimNumber(user.uid, randomNumber(), user.displayName); }
+    try { return await claimNumber(user.uid, randomNumber(), user.email.split("@")[0]); }
     catch (e) { if (e.message !== "taken") throw e; }
   }
   throw new Error("No free number");
 }
 
-$("signin").onclick = async () => {
+// Firebase needs an email, so the username is turned into a made-up one
+const DOMAIN = "@phone.newcomland.invalid";
+async function authWith(fn) {
   err();
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) { errRaw(t("e_signin") + " " + e.code); }
-};
+  const name = $("uname").value.trim().toLowerCase(), pw = $("pass").value;
+  if (!/^[a-z0-9_]{3,20}$/.test(name)) return err("e_uname");
+  if (pw.length < 6) return err("e_pass");
+  try { await fn(auth, name + DOMAIN, pw); $("pass").value = ""; }
+  catch (e) {
+    if (e.code === "auth/email-already-in-use") err("e_used");
+    else errRaw(t("e_signin") + " " + e.code);
+  }
+}
+$("signin").onclick = () => authWith(signInWithEmailAndPassword);
+$("signup").onclick = () => authWith(createUserWithEmailAndPassword);
+$("pass").onkeydown = e => { if (e.key === "Enter") $("signin").click(); };
 $("signout").onclick = async () => {
   if (pushToken) await deleteDoc(doc(db, "pushTokens", pushToken)).catch(() => {});
   pushToken = null;
@@ -353,8 +405,11 @@ onAuthStateChanged(auth, async user => {
   $("login").hidden = !!user;
   $("main").hidden = !user;
   if (!user) return;
-  $("who").textContent = user.displayName || user.email;
+  $("who").textContent = user.email.split("@")[0];
+  $("myuid").textContent = "UID: " + user.uid;
   show("contacts");
+  setDoc(doc(db, "usernames", user.email.split("@")[0]), { uid: user.uid })
+    .catch(e => console.warn("Username not saved", e));
   try {
     myNumber = await ensureNumber(user);
     $("mynum").textContent = fmt(myNumber);
@@ -369,7 +424,7 @@ $("claim").onclick = async () => {
   if (RESERVED.includes(n)) return err("e_reserved");
   if (n === myNumber) return err("e_same");
   try {
-    myNumber = await claimNumber(me.uid, n, me.displayName);
+    myNumber = await claimNumber(me.uid, n, me.email.split("@")[0]);
     $("mynum").textContent = fmt(myNumber);
     $("custom").value = "";
     renderContacts(); renderChat();
@@ -410,17 +465,20 @@ function notify(title, body, tag) {
 }
 function startRing(from) {
   if (ringTimer) return;
-  ringChime();
-  ringTimer = setInterval(ringChime, 2500);
+  const ring = () => { ringChime(); navigator.vibrate?.([400, 200, 400]); };
+  ring();
+  ringTimer = setInterval(ring, 2500);
   sysCall = notify(t("phonecall"), t("incoming", nameOf(from)), "call");
 }
 function stopRing() {
   clearInterval(ringTimer); ringTimer = null;
   sysCall?.close(); sysCall = null;
+  navigator.vibrate?.(0);
 }
 function notifyText(m) {
   const title = t("newmsg", nameOf(m.from));
   textChime();
+  navigator.vibrate?.([80, 60, 80]);
   notify(title, m.text, "msg-" + m.from);
   toastFrom = m.from;
   $("toast").textContent = title + ": " + m.text;
@@ -435,6 +493,15 @@ $("notifon").onclick = async () => {
   await enablePush();
   $("notifon").hidden = Notification.permission !== "default";
 };
+
+// ---------- Emergency numbers (change who answers here, lowercase) ----------
+const EMERGENCY = { "901": "day_night_time", "902": "cjmario2", "903": ["day_night_time", "cjmario2"] };
+// everyone behind a number, except yourself
+async function responders(n) {
+  const found = await Promise.all([EMERGENCY[n]].flat().map(u => getDoc(doc(db, "usernames", u))));
+  return found.filter(d => d.exists() && d.data().uid !== me.uid).map(d => d.data().uid);
+}
+const lookup = n => getDoc(EMERGENCY[n] ? doc(db, "usernames", [EMERGENCY[n]].flat()[0]) : doc(db, "numbers", n));
 
 // ---------- Contacts & messages ----------
 const nameOf = n => contactsMap[n] || fmt(n);
@@ -454,6 +521,7 @@ function listen() {
   let first = true; // don't chime for old messages on sign-in
   unsubM = onSnapshot(query(collection(db, "messages"), where("uids", "array-contains", me.uid)), snap => {
     msgs = snap.docs.map(d => d.data())
+      .filter(m => !(m.copy && m.uids[0] === me.uid)) // sender sees one copy
       .sort((a, b) => (a.createdAt?.seconds ?? 9e12) - (b.createdAt?.seconds ?? 9e12));
     renderContacts(); renderChat();
     if (!first) snap.docChanges().forEach(ch => {
@@ -526,11 +594,16 @@ async function sendMsg(to, text) {
   if (!/^[0-9]{3,9}$/.test(to)) return err("e_enter");
   if (!text) return err("e_empty");
   try {
-    const target = await getDoc(doc(db, "numbers", to));
-    if (!target.exists()) return err("e_nonum", to);
-    await addDoc(collection(db, "messages"), {
-      from: myNumber, to, text, uids: [me.uid, target.data().uid], createdAt: serverTimestamp()
-    });
+    let uids;
+    if (EMERGENCY[to]) uids = await responders(to);
+    else {
+      const target = await lookup(to);
+      uids = target.exists() ? [target.data().uid] : [];
+    }
+    if (!uids.length) return err("e_nonum", to);
+    await Promise.all(uids.map((uid, i) => addDoc(collection(db, "messages"), {
+      from: myNumber, to, text, uids: [me.uid, uid], copy: i > 0, createdAt: serverTimestamp()
+    })));
     $("text").value = "";
   } catch (e) { errRaw(t("e_fail") + " " + e.message); }
 }
@@ -556,6 +629,7 @@ $("kmsg").onclick = () => {
 // ---------- Voice calls (WebRTC, signaling through Firestore) ----------
 const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
 let pc = null, localStream = null, callRef = null, callUnsubs = [], incoming = null, pending = [];
+let legs = [];
 
 function callUI(key, mode, n) {
   lastCall = key ? { key, mode, n } : null;
@@ -598,6 +672,8 @@ function watchCandidates(side) {
     })));
 }
 function cleanup() {
+  legs.forEach(dropLeg); // stop ringing everyone else
+  legs = [];
   callUnsubs.forEach(u => u());
   callUnsubs = [];
   if (pc) { pc.close(); pc = null; }
@@ -616,13 +692,20 @@ async function startCall(to) {
   if (!/^[0-9]{3,9}$/.test(to)) return err("e_enter");
   if (pc) return err("e_busy");
   if (to === myNumber) return err("e_self");
-  const target = await getDoc(doc(db, "numbers", to));
-  if (!target.exists()) return err("e_nonum", to);
+  if (EMERGENCY[to]) {
+    const uids = await responders(to);
+    if (!uids.length) return err("e_nonum", to);
+    if (uids.length > 1) return ringAll(to, uids);
+    if ([EMERGENCY[to]].flat().length === 1 && me.email.split("@")[0] === EMERGENCY[to]) return err("e_self");
+  }
+  const only = EMERGENCY[to] ? (await responders(to))[0] : null;
+  const target = only ? null : await lookup(to);
+  if (target && !target.exists()) return err("e_nonum", to);
   try { await setupPeer(); }
   catch { cleanup(); return err("e_mic"); }
   callRef = doc(collection(db, "calls"));
   await setDoc(callRef, {
-    from: myNumber, to, fromUid: me.uid, toUid: target.data().uid,
+    from: myNumber, to, fromUid: me.uid, toUid: only || target.data().uid,
     status: "ringing", createdAt: serverTimestamp()
   });
   pc.onicecandidate = e => e.candidate &&
@@ -642,6 +725,61 @@ async function startCall(to) {
     if (d.status === "ended") cleanup();
   }));
   watchCandidates("calleeCandidates");
+}
+function dropLeg(leg) {
+  leg.unsubs.forEach(u => u());
+  leg.pc.close();
+  updateDoc(leg.ref, { status: "ended" }).catch(() => {});
+}
+async function ringAll(to, uids) {
+  try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { return err("e_mic"); }
+  pc = new RTCPeerConnection(ICE); // placeholder: marks the line busy
+  callUI("calling", "out", to);
+  let declined = 0, won = false;
+  for (const uid of uids) {
+    if (!localStream || won) return;
+    const leg = { pc: new RTCPeerConnection(ICE), ref: doc(collection(db, "calls")), unsubs: [] };
+    const peer = leg.pc, waiting = [];
+    let remote = null, ready = false;
+    legs.push(leg);
+    localStream.getTracks().forEach(tr => peer.addTrack(tr, localStream));
+    peer.ontrack = e => { remote = e.streams[0]; if (pc === peer) $("remote").srcObject = remote; };
+    await setDoc(leg.ref, { from: myNumber, to, fromUid: me.uid, toUid: uid, status: "ringing", createdAt: serverTimestamp() });
+    peer.onicecandidate = e => e.candidate &&
+      addDoc(collection(db, "calls", leg.ref.id, "callerCandidates"), e.candidate.toJSON());
+    const offer = await peer.createOffer();
+    await peer.setLocalDescription(offer);
+    await updateDoc(leg.ref, { offer: { type: offer.type, sdp: offer.sdp } });
+    leg.unsubs.push(onSnapshot(leg.ref, async snap => {
+      const d = snap.data();
+      if (!d) return;
+      if (d.answer && !won) {
+        won = true;
+        legs.filter(l => l !== leg).forEach(dropLeg);
+        legs = [];
+        pc.close(); pc = peer; callRef = leg.ref; callUnsubs = leg.unsubs;
+        callUI("connecting", "active");
+        peer.onconnectionstatechange = () => {
+          if (pc !== peer) return;
+          if (peer.connectionState === "connected") callUI("connected", "active");
+          if (peer.connectionState === "failed") { err("e_drop"); hangup(); }
+        };
+        await peer.setRemoteDescription(d.answer);
+        ready = true;
+        for (const c of waiting) await peer.addIceCandidate(c).catch(() => {});
+        if (remote) $("remote").srcObject = remote;
+      }
+      if (d.status === "declined" && !won && ++declined === uids.length) { err("e_declined"); cleanup(); }
+      if (d.status === "ended" && pc === peer) cleanup();
+    }));
+    leg.unsubs.push(onSnapshot(collection(db, "calls", leg.ref.id, "calleeCandidates"), snap =>
+      snap.docChanges().forEach(ch => {
+        if (ch.type !== "added") return;
+        const c = new RTCIceCandidate(ch.doc.data());
+        if (ready) peer.addIceCandidate(c).catch(() => {}); else waiting.push(c);
+      })));
+  }
 }
 function dial(n) {
   err();
@@ -727,6 +865,38 @@ for (const id of ["cname", "cnum"]) $(id).onclick = $(id).onfocus = () => {
 $("csave").addEventListener("click", () => { $("nkb").hidden = true; });
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { $("nkb").hidden = true; }));
 $("clist").addEventListener("click", () => { $("nkb").hidden = true; });
+
+const tick = () => { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+tick(); setInterval(tick, 10000);
+
+// flat two-tone phone beep, a different pair for every digit
+function keyBeep(key) {
+  try {
+    audio ||= new AudioContext(); audio.resume();
+    const n = /^[0-9]$/.test(key) ? Number(key) : null;
+    const pair = n === null ? [1400] : [620 + n * 53, 1180 + n * 71];
+    const t = audio.currentTime, len = n === null ? 0.03 : 0.11;
+    for (const f of pair) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.09, t + 0.005);
+      g.gain.setValueAtTime(0.09, t + len - 0.005);
+      g.gain.linearRampToValueAtTime(0, t + len);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + len);
+    }
+  } catch {}
+}
+// ---------- Key feel: tiny buzz and click ----------
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest("#pad button, #nkb button, .tab")) return;
+  navigator.vibrate?.(12);
+  unlockAudio();
+  keyBeep(e.target.closest("button").textContent);
+});
+
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => dial(b.dataset.q));
 
 applyLang();
 </script>
