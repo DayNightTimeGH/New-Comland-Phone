@@ -494,8 +494,8 @@ $("notifon").onclick = async () => {
   $("notifon").hidden = Notification.permission !== "default";
 };
 
-// ---------- Emergency numbers (change who answers here, lowercase) ----------
-const EMERGENCY = { "901": "day_night_time", "902": "cjmario2", "903": ["day_night_time", "cjmario2"] };
+// ---------- Emergency numbers (set in Firestore: emergency/901, 902, 903) ----------
+const EMERGENCY = { "901": ["day_night_time"], "902": ["cjmario2"], "903": ["day_night_time", "cjmario2"] };
 // everyone behind a number, except yourself
 async function responders(n) {
   const found = await Promise.all([EMERGENCY[n]].flat().map(u => getDoc(doc(db, "usernames", u))));
